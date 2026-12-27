@@ -1,63 +1,42 @@
 # plugin-package
 
-The `package` typed-step state-provision verb for OpenCharly — probe and install
-a system package across distros.
-
-The plugin is a host-coupled verb on the SDK/kit contract (`CheckVerbProvider` +
-`ProvisionActor` + `StepProvider`), so it is **compiled-in only**.
+The `package` check verb: whether a package of the operating system is installed where the check runs, and in
+which version.
 
 ## What it provides
 
-| Capability | Surface |
-|---|---|
-| `verb:package` | the `package:` check/provision typed step |
+- `verb:package` — takes the `name` of a package, and `present`, which is `true` unless the check writes `false`.
+  The check passes when the package is installed and its `version` holds, or, with `present: false` alone, when it
+  is not installed.
+- `version` compares the whole version as the system writes it, such as `5.3.15-2.fc45` or `4:14.2.0-1`. When
+  several versions are installed side by side, one of them must hold, and a `not` must hold for all.
+- `package_map` gives the package its name on other systems, by the system or its family, such as `fedora`. The
+  most specific one counts.
 
-- **CHECK** — `rpm -q` / `dpkg -s` / `pacman -Q` probe, plus an optional version
-  match, via the live check engine.
-- **ACT (runtime)** — render the `dnf` / `apt-get` / `pacman` install.
-- **ACT (build/deploy)** — lower into a `SystemPackagesStep`; the host
-  materializes the kit descriptor (format + cross-distro name via
-  `kit.ResolvePackageName`).
+The verb asks `rpm`, `dpkg` and `pacman`, whichever the place has, and needs only a shell and `sed` beside them.
+The name must be the package's own: `sh` is no package where `bash` provides it. When no tool lists a package, the
+check ends with an error; that never counts as "not installed".
 
-## How to use it
+A package of another manager, such as `npm:typescript`, cannot be checked: the check ends with an error that says so.
 
-Compose the plugin candy in a box or check bed's `candy:` list:
+## Use it
 
-```yaml
-- '@github.com/opencharly/plugin-package/candy/plugin-package:<tag>'
-```
-
-Then author the verb in a plan:
+The verb is built into charly, so a check in a candy or a deployment names only the package:
 
 ```yaml
-- check: bash is installed
-  package:
-    package: bash
-    installed: true
-  context: [runtime]
+- check: the database is installed, in a version the application knows
+  package: {name: redis, version: {matches: "(^|:)[89]\\."}, package_map: {fedora: valkey}}
+
+- check: no compiler is left in the box
+  package: {name: gcc, present: false}
 ```
 
-| Field | Meaning |
-|---|---|
-| `package` | the package name (also the scalar-sugar primary) |
-| `installed` | assert installed (default) or absent |
-| `version` | one or more acceptable versions |
-| `package_map` | per-distro name overrides |
+Full reference: https://opencharly.ai/reference/plugin/github-com-opencharly-plugin-package/plugin-package/
 
-## Layout
+## OpenCharly
 
-- `candy/plugin-package/` — the plugin module: `plugin.go` (provider + meta),
-  `schema/package.cue` (the self-contained `#PackageInput`),
-  `params/cue_types_gen.go`, and `cmd/serve/main.go`.
-- `charly.yml` — the root project manifest (`discover: candy`).
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
+**The hive coding tool for you and your agents.**
 
-## Related
-
-- Owning skill: `/charly-internals:plugin` — the plugin/provider model,
-  host-coupled verbs, and compiled-in placement (the candy carries no `skill:`
-  entity of its own; the gap is tracked in
-  [opencharly/opencharly#291](https://github.com/opencharly/opencharly/issues/291)).
-- `/charly-check:check` — the declarative check-step surface the `package:` verb
-  is authored through.
-- [`opencharly/charly`](https://github.com/opencharly/charly) — the charly CLI.
+- Documentation: https://opencharly.ai
+- Development happens in the [opencharly/opencharly](https://github.com/opencharly/opencharly) umbrella: its README is the development setup, its `AGENTS.md` is the rulebook.
+- Issues: file them in this repository, through the org issue form.

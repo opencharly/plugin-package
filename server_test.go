@@ -98,7 +98,7 @@ func TestThePluginAnswersAnErrorWhenNothingWasSeen(t *testing.T) {
 	absent := check{"present": false}
 	plugin := plugintest.Start(t, "./cmd/serve", plugintest.NewVenue(""))
 	closed := plugintest.Start(t, "./cmd/serve", plugintest.NewVenue("venue shell does not serve exec"))
-	if said, _, failed := ask(t, closed, "bash", absent, nil); !strings.HasPrefix(failed, "denied: ") {
+	if said, _, failed := ask(t, closed, "bash", absent, nil); !strings.HasPrefix(failed, "invalid: ") {
 		t.Errorf("without exec: %q, error %q", said, failed)
 	}
 	if seen, failed := plugintest.Check(t.Context(), t, closed, "port", check{"name": "bash"}, nil); !strings.HasPrefix(failed, "invalid: ") {

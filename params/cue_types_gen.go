@@ -14,11 +14,11 @@ type PackageCheck struct {
 
 	Name spec.Package `yaml:"name,omitempty" json:"name"`
 
-	Version spec.Matcher `yaml:"version,omitempty" json:"version,omitempty"`
+	Version spec.Matcher `yaml:"version,omitempty" json:"version,omitempty,omitzero"`
 
 	Package_map map[string]spec.Package `yaml:"package_map,omitempty" json:"package_map,omitempty"`
 
-	Revision spec.Matcher `yaml:"revision,omitempty" json:"revision,omitempty"`
+	Revision spec.Matcher `yaml:"revision,omitempty" json:"revision,omitempty,omitzero"`
 
-	Hash spec.Matcher `yaml:"hash,omitempty" json:"hash,omitempty"`
+	Hash spec.Matcher `yaml:"hash,omitempty" json:"hash,omitempty,omitzero"`
 }

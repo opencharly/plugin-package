@@ -1,9 +1,8 @@
 // Package pkg is the `package` check verb: it observes whether a package is installed where the check runs, and in
-// which version (D-VERB-6).
+// which version (D-PACKAGE-1).
 //
 // One server serves it in both places a plugin runs: core calls NewServer in its own process for
-// the copy its binary carries, and cmd/serve starts the same server as a process of its own
-// (D-CORE-4, D-PROTO-3).
+// the copy its binary carries, and cmd/serve starts the same server as a process of its own.
 package pkg
 
 import (

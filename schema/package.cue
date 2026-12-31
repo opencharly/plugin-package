@@ -1,5 +1,5 @@
-// The `package` verb: whether a package is installed, and in which version. The fields beside it, such as run_as
-// and timeout, are spec's, not the verb's (D-VERB-3).
+// The `package` verb: whether a package is installed, and in which version (D-PACKAGE-1). The fields beside it, such as run_as
+// and timeout, are spec's, not the verb's.
 //
 // params/cue_types_gen.go is generated from this file; params/params_test.go holds the two together.
 
